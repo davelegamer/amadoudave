@@ -180,10 +180,20 @@
   </div>
 </header>
 
-<!-- ============ AD SLOT (top banner) ============ -->
-<!-- Remplace tout ce bloc .ad-inner par ton code ExoClick / TrafficJunky -->
-<div class="ad-slot">
-  <div class="ad-inner"><b>Emplacement publicitaire</b> — banner 728×90 · colle ici ton code ExoClick / TrafficJunky</div>
+<!-- ============ AD SLOT (bannière HilltopAds 300x250 — zone 2) ============ -->
+<div class="ad-slot" style="display:flex;justify-content:center">
+  <script>
+  (function(sxmyj){
+  var d = document,
+      s = d.createElement('script'),
+      l = d.scripts[d.scripts.length - 1];
+  s.settings = sxmyj || {};
+  s.src = "\/\/grounded-opposite.com\/bGXWV.sddKGqln0pYXW\/cY\/_ewmY9iuJZTUKlPkgPIT\/cBxJN\/jakV4PMZj\/kWt\/NHzfEv2GOSTugDzXMlwH";
+  s.async = true;
+  s.referrerPolicy = 'no-referrer-when-downgrade';
+  l.parentNode.insertBefore(s, l);
+  })({})
+  </script>
 </div>
 
 <!-- ============ CATEGORIES ============ -->
@@ -206,9 +216,9 @@
 <!-- ============ GRID ============ -->
 <div class="grid" id="grid"></div>
 
-<!-- ============ AD SLOT (in-feed) ============ -->
+<!-- ============ AD SLOT (in-feed) — libre pour une 2e zone HilltopAds plus tard ============ -->
 <div class="ad-slot">
-  <div class="ad-inner"><b>Emplacement publicitaire</b> — native / in-feed · idéal pour la pub native ExoClick</div>
+  <div class="ad-inner"><b>Emplacement libre</b> — crée une 2e zone bannière sur HilltopAds et colle son code ici</div>
 </div>
 
 <!-- ============ PLAYER MODAL ============ -->
@@ -366,5 +376,13 @@ document.addEventListener('keydown', e => { if (e.key==='Escape') closePlayer();
 buildCats();
 render();
 </script>
+
+<!-- ========================================================= -->
+<!-- POPUNDER HilltopAds (zone 1)                               -->
+<!-- COLLE ICI TON CODE POPUNDER COMPLET (le gros <script>...). -->
+<!-- C'est exactement le code « zone 1 » que HilltopAds t'a     -->
+<!-- donné. Il se place une seule fois, ici, avant </body>.    -->
+<!-- ========================================================= -->
+
 </body>
 </html>
