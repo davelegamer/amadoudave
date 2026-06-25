@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Veluxe — Adult Video Hub</title>
+<meta name="description" content="Veluxe — des milliers de vidéos pour adultes, triées par catégorie. 18+.">
+<style>
+  :root {
+    --bg: #14101a;
+    --bg-2: #1d1726;
+    --bg-3: #271f33;
+    --line: #352b45;
+    --text: #ece7f2;
+    --muted: #9a8fae;
+    --accent: #e0457b;
+    --accent-soft: #2a1622;
+    --radius: 12px;
+    --max: 1280px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+
+  /* ---------- Age gate ---------- */
+  #agegate {
+    position: fixed; inset: 0; z-index: 1000;
+    background: #0c0810; color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+  }
+  #agegate .box { max-width: 460px; }
+  #agegate h1 { font-size: 1.6rem; margin-bottom: 8px; letter-spacing: 0.5px; }
+  #agegate .accent { color: var(--accent); }
+  #agegate p { color: var(--muted); font-size: 0.95rem; margin-bottom: 24px; }
+  #agegate .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    border: none; cursor: pointer; font: inherit; font-weight: 600;
+    padding: 12px 26px; border-radius: 999px; transition: transform .12s, background .2s;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #f15a8d; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .btn-ghost:hover { color: var(--text); }
+  #agegate small { display: block; margin-top: 20px; color: #5d5470; font-size: 0.75rem; }
+
+  /* ---------- Header ---------- */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(20,16,26,0.92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { max-width: var(--max); margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 14px 20px; }
+  .logo { font-size: 1.4rem; font-weight: 800; letter-spacing: 1px; white-space: nowrap; }
+  .logo span { color: var(--accent); }
+  .search { flex: 1; display: flex; max-width: 520px; }
+  .search input {
+    flex: 1; background: var(--bg-2); border: 1px solid var(--line); color: var(--text);
+    padding: 10px 16px; border-radius: 999px 0 0 999px; font: inherit; outline: none;
+  }
+  .search input:focus { border-color: var(--accent); }
+  .search button {
+    background: var(--accent); border: none; color: #fff; cursor: pointer;
+    padding: 0 18px; border-radius: 0 999px 999px 0; font-weight: 600;
+  }
+  .tag18 { font-size: 0.7rem; border: 1px solid var(--accent); color: var(--accent); padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+
+  /* ---------- Ad slot ---------- */
+  .ad-slot {
+    max-width: var(--max); margin: 18px auto; padding: 0 20px;
+  }
+  .ad-inner {
+    border: 1px dashed var(--line); border-radius: var(--radius);
+    background: repeating-linear-gradient(45deg, var(--bg-2), var(--bg-2) 10px, var(--bg-3) 10px, var(--bg-3) 20px);
+    color: var(--muted); text-align: center; padding: 22px; font-size: 0.85rem;
+  }
+  .ad-inner b { color: var(--text); }
+
+  /* ---------- Categories ---------- */
+  .cats { max-width: var(--max); margin: 0 auto; padding: 14px 20px 4px; display: flex; gap: 10px; overflow-x: auto; }
+  .cats::-webkit-scrollbar { height: 6px; }
+  .cats::-webkit-scrollbar-thumb { background: var(--line); border-radius: 6px; }
+  .pill {
+    white-space: nowrap; cursor: pointer; padding: 8px 16px; border-radius: 999px;
+    background: var(--bg-2); border: 1px solid var(--line); color: var(--muted); font-size: 0.88rem; transition: all .15s;
+  }
+  .pill:hover { color: var(--text); border-color: var(--accent); }
+  .pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar { max-width: var(--max); margin: 0 auto; padding: 16px 20px 8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .toolbar h2 { font-size: 1.15rem; font-weight: 700; }
+  .toolbar .count { color: var(--muted); font-weight: 400; font-size: 0.9rem; }
+  .sort { display: flex; align-items: center; gap: 8px; }
+  .sort label { color: var(--muted); font-size: 0.85rem; }
+  .sort select { background: var(--bg-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; font: inherit; cursor: pointer; outline: none; }
+  .sort select:focus { border-color: var(--accent); }
+
+  /* ---------- Grid ---------- */
+  .grid {
+    max-width: var(--max); margin: 0 auto; padding: 12px 20px 40px;
+    display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+  .card { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; cursor: pointer; transition: transform .15s, border-color .15s; }
+  .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+  .thumb { position: relative; aspect-ratio: 16/9; background: linear-gradient(135deg, var(--bg-3), var(--accent-soft)); display: flex; align-items: center; justify-content: center; }
+  .thumb .play { width: 46px; height: 46px; border-radius: 50%; background: rgba(224,69,123,0.85); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s; }
+  .card:hover .play { opacity: 1; }
+  .thumb .play::after { content: ""; border-left: 14px solid #fff; border-top: 9px solid transparent; border-bottom: 9px solid transparent; margin-left: 3px; }
+  .thumb .ph { color: #4b4060; font-size: 0.78rem; letter-spacing: 1px; text-transform: uppercase; }
+  .dur { position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,0.75); color: #fff; font-size: 0.72rem; padding: 2px 7px; border-radius: 5px; }
+  .meta { padding: 11px 13px 14px; }
+  .meta h3 { font-size: 0.92rem; font-weight: 600; line-height: 1.3; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .meta .sub { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.78rem; }
+  .meta .perf { color: var(--accent); }
+
+  .empty { max-width: var(--max); margin: 0 auto; padding: 60px 20px; text-align: center; color: var(--muted); }
+
+  /* ---------- Player modal ---------- */
+  #player { position: fixed; inset: 0; z-index: 200; background: rgba(8,5,12,0.88); display: none; align-items: center; justify-content: center; padding: 20px; }
+  #player.open { display: flex; }
+  .pwrap { width: 100%; max-width: 880px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .pframe { aspect-ratio: 16/9; background: #0c0810; display: flex; align-items: center; justify-content: center; color: var(--muted); text-align: center; padding: 20px; font-size: 0.9rem; }
+  .pbody { padding: 16px 18px 20px; }
+  .pbody h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .pbody p { color: var(--muted); font-size: 0.85rem; margin-bottom: 14px; }
+  .pbody .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pclose { position: absolute; top: 18px; right: 22px; background: var(--bg-3); border: 1px solid var(--line); color: var(--text); width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; }
+
+  /* ---------- Footer ---------- */
+  footer { border-top: 1px solid var(--line); background: var(--bg-2); }
+  .fwrap { max-width: var(--max); margin: 0 auto; padding: 28px 20px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; color: var(--muted); font-size: 0.83rem; }
+  .fwrap a:hover { color: var(--accent); }
+  .fnote { max-width: 520px; line-height: 1.6; }
+  .flinks { display: flex; gap: 18px; flex-wrap: wrap; }
+
+  @media (max-width: 560px) {
+    .logo { font-size: 1.15rem; }
+    .bar { gap: 10px; padding: 12px 14px; }
+    .tag18 { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ AGE GATE ============ -->
+<div id="agegate">
+  <div class="box">
+    <h1>Velu<span class="accent">xe</span></h1>
+    <p>Ce site contient du contenu explicite réservé aux adultes. En entrant, tu certifies avoir <b>18 ans ou plus</b> (ou l'âge légal de majorité dans ta juridiction) et accepter de voir ce type de contenu.</p>
+    <div class="row">
+      <button class="btn btn-primary" onclick="enterSite()">J'ai 18 ans ou plus — Entrer</button>
+      <button class="btn btn-ghost" onclick="location.href='https://www.google.com'">Quitter</button>
+    </div>
+    <small>L'accès est interdit aux mineurs. Ce site est protégé par un contrôle d'âge.</small>
+  </div>
+</div>
+
+<!-- ============ HEADER ============ -->
+<header>
+  <div class="bar">
+    <div class="logo">Velu<span>xe</span></div>
+    <div class="search">
+      <input id="searchInput" type="text" placeholder="Rechercher une vidéo, une catégorie…" oninput="render()">
+      <button onclick="render()">Go</button>
+    </div>
+    <span class="tag18">18+</span>
+  </div>
+</header>
+
+<!-- ============ AD SLOT (top banner) ============ -->
+<!-- Remplace tout ce bloc .ad-inner par ton code ExoClick / TrafficJunky -->
+<div class="ad-slot">
+  <div class="ad-inner"><b>Emplacement publicitaire</b> — banner 728×90 · colle ici ton code ExoClick / TrafficJunky</div>
+</div>
+
+<!-- ============ CATEGORIES ============ -->
+<div class="cats" id="cats"></div>
+
+<!-- ============ TOOLBAR ============ -->
+<div class="toolbar">
+  <h2 id="heading">Toutes les vidéos <span class="count" id="count"></span></h2>
+  <div class="sort">
+    <label for="sortSelect">Trier&nbsp;:</label>
+    <select id="sortSelect" onchange="render()">
+      <option value="popular">Les plus populaires</option>
+      <option value="recent">Les plus récentes</option>
+      <option value="duration">Durée</option>
+      <option value="az">A → Z</option>
+    </select>
+  </div>
+</div>
+
+<!-- ============ GRID ============ -->
+<div class="grid" id="grid"></div>
+
+<!-- ============ AD SLOT (in-feed) ============ -->
+<div class="ad-slot">
+  <div class="ad-inner"><b>Emplacement publicitaire</b> — native / in-feed · idéal pour la pub native ExoClick</div>
+</div>
+
+<!-- ============ PLAYER MODAL ============ -->
+<div id="player">
+  <button class="pclose" onclick="closePlayer()">✕</button>
+  <div class="pwrap">
+    <div class="pframe" id="pframe"></div>
+    <div class="pbody">
+      <h3 id="ptitle"></h3>
+      <p id="pdesc"></p>
+      <div class="actions">
+        <!-- Remplace le href par ton lien d'affiliation (CrakRevenue, programme webmaster du tube, etc.) -->
+        <a class="btn btn-primary" id="paff" href="#" target="_blank" rel="noopener">Voir la vidéo complète →</a>
+        <button class="btn btn-ghost" onclick="closePlayer()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="fwrap">
+    <div class="fnote">
+      <b>Veluxe — 18+</b><br>
+      Tout le contenu est réservé aux adultes. Les vidéos sont intégrées depuis des sources tierces via leurs lecteurs officiels. Aucun contenu n'est hébergé sur ce site.
+    </div>
+    <div class="flinks">
+      <a href="#">Mentions légales</a>
+      <a href="#">Confidentialité</a>
+      <a href="#">DMCA</a>
+      <a href="#">2257</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   DONNÉES D'EXEMPLE (placeholders)
+   Remplace ce tableau par tes vraies vidéos.
+   Chaque vidéo a un champ "embed" : mets-y l'URL d'embed
+   officielle fournie par le tube (programme webmaster).
+   "aff" = ton lien d'affiliation pour le bouton "Voir la suite".
+   ========================================================= */
+const CATEGORIES = ["Toutes", "Amateur", "MILF", "Couple", "Solo", "Webcam", "POV", "Vintage", "HD"];
+
+const VIDEOS = [
+  { id:1,  title:"Exemple de titre de vidéo amateur",      cat:"Amateur", perf:"Performer One",   views:128400, days:2,  dur:"12:04", embed:"", aff:"#" },
+  { id:2,  title:"Deuxième vidéo de démonstration",        cat:"MILF",    perf:"Performer Two",   views:402100, days:5,  dur:"08:31", embed:"", aff:"#" },
+  { id:3,  title:"Scène de couple — placeholder",          cat:"Couple",  perf:"Performer Three", views:88900,  days:1,  dur:"21:47", embed:"", aff:"#" },
+  { id:4,  title:"Vidéo solo (exemple)",                   cat:"Solo",    perf:"Performer Four",  views:255300, days:9,  dur:"15:12", embed:"", aff:"#" },
+  { id:5,  title:"Session webcam de démo",                 cat:"Webcam",  perf:"Performer Five",  views:61200,  days:3,  dur:"33:08", embed:"", aff:"#" },
+  { id:6,  title:"Vidéo POV — contenu d'exemple",          cat:"POV",     perf:"Performer Six",   views:719000, days:12, dur:"09:55", embed:"", aff:"#" },
+  { id:7,  title:"Classique vintage (placeholder)",        cat:"Vintage", perf:"Performer Seven", views:33400,  days:20, dur:"42:19", embed:"", aff:"#" },
+  { id:8,  title:"Vidéo HD de test",                       cat:"HD",      perf:"Performer Eight", views:510800, days:4,  dur:"18:26", embed:"", aff:"#" },
+  { id:9,  title:"Amateur — autre exemple",                cat:"Amateur", perf:"Performer Nine",  views:147600, days:7,  dur:"06:48", embed:"", aff:"#" },
+  { id:10, title:"MILF — démonstration",                   cat:"MILF",    perf:"Performer Ten",   views:298500, days:6,  dur:"24:33", embed:"", aff:"#" },
+  { id:11, title:"Couple — placeholder 2",                 cat:"Couple",  perf:"Performer 11",    views:75200,  days:11, dur:"13:02", embed:"", aff:"#" },
+  { id:12, title:"Solo — exemple final",                   cat:"Solo",    perf:"Performer 12",    views:189300, days:8,  dur:"10:17", embed:"", aff:"#" },
+];
+
+let activeCat = "Toutes";
+
+/* ---------- Age gate ---------- */
+function enterSite(){
+  document.getElementById('agegate').style.display = 'none';
+  try { sessionStorage.setItem('veluxe_age_ok','1'); } catch(e){}
+}
+(function(){
+  try { if (sessionStorage.getItem('veluxe_age_ok')==='1') document.getElementById('agegate').style.display='none'; } catch(e){}
+})();
+
+/* ---------- Categories ---------- */
+function buildCats(){
+  const el = document.getElementById('cats');
+  el.innerHTML = '';
+  CATEGORIES.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'pill' + (c===activeCat ? ' active' : '');
+    d.textContent = c;
+    d.onclick = () => { activeCat = c; buildCats(); render(); };
+    el.appendChild(d);
+  });
+}
+
+/* ---------- Helpers ---------- */
+function fmtViews(n){ return n>=1000 ? (n/1000).toFixed(n>=10000?0:1)+'k vues' : n+' vues'; }
+function durToSec(d){ const p=d.split(':').map(Number); return p[0]*60+p[1]; }
+
+/* ---------- Render grid ---------- */
+function render(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+
+  let list = VIDEOS.filter(v => {
+    const catOk = activeCat==="Toutes" || v.cat===activeCat;
+    const qOk = !q || v.title.toLowerCase().includes(q) || v.perf.toLowerCase().includes(q) || v.cat.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+
+  if (sort==="popular")  list.sort((a,b)=> b.views-a.views);
+  if (sort==="recent")   list.sort((a,b)=> a.days-b.days);
+  if (sort==="duration") list.sort((a,b)=> durToSec(b.dur)-durToSec(a.dur));
+  if (sort==="az")       list.sort((a,b)=> a.title.localeCompare(b.title));
+
+  document.getElementById('heading').firstChild.textContent =
+    (activeCat==="Toutes" ? "Toutes les vidéos " : activeCat + " ");
+  document.getElementById('count').textContent = '· ' + list.length + ' vidéo' + (list.length>1?'s':'');
+
+  const grid = document.getElementById('grid');
+  if (!list.length){
+    grid.innerHTML = '<div class="empty">Aucune vidéo ne correspond. Essaie une autre catégorie ou un autre mot-clé.</div>';
+    return;
+  }
+  grid.innerHTML = '';
+  list.forEach(v => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.onclick = () => openPlayer(v);
+    card.innerHTML = `
+      <div class="thumb">
+        <span class="ph">aperçu</span>
+        <div class="play"></div>
+        <span class="dur">${v.dur}</span>
+      </div>
+      <div class="meta">
+        <h3>${v.title}</h3>
+        <div class="sub"><span class="perf">${v.perf}</span><span>${fmtViews(v.views)}</span></div>
+      </div>`;
+    grid.appendChild(card);
+  });
+}
+
+/* ---------- Player ---------- */
+function openPlayer(v){
+  document.getElementById('ptitle').textContent = v.title;
+  document.getElementById('pdesc').textContent = v.cat + ' · ' + v.perf + ' · ' + fmtViews(v.views);
+  document.getElementById('paff').href = v.aff || '#';
+  const frame = document.getElementById('pframe');
+  if (v.embed){
+    frame.innerHTML = `<iframe src="${v.embed}" style="width:100%;height:100%;border:0" allowfullscreen></iframe>`;
+  } else {
+    frame.innerHTML = `Lecteur vidéo — colle ici le code d'embed officiel du tube<br><small style="color:#5d5470">(champ « embed » de cette vidéo dans le code)</small>`;
+  }
+  document.getElementById('player').classList.add('open');
+}
+function closePlayer(){
+  document.getElementById('player').classList.remove('open');
+  document.getElementById('pframe').innerHTML = '';
+}
+document.getElementById('player').addEventListener('click', e => { if (e.target.id==='player') closePlayer(); });
+document.addEventListener('keydown', e => { if (e.key==='Escape') closePlayer(); });
+
+/* ---------- Init ---------- */
+buildCats();
+render();
+</script>
+</body>
+</html>
